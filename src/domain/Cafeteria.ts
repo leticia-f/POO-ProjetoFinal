@@ -1,26 +1,25 @@
 import { RelatorioDoDia } from "./RelatorioDoDia.ts";
 import { SimuladorDoDia } from "./SimuladorDoDia.ts";
-import type { AtualizavelPorDia } from "./AtualizavelPorDia.ts";
-import type { Evento } from "./Evento.ts";
+import type { Evento } from "./Eventos.ts";
 import type { Sorteador } from "./Sorteador.ts";
-import type { Estoque } form "./Estoque.ts";
+import type { Estoque } from "./Estoque.ts";
 import type { GerenteDeCompras } from "./GerenteDeCompras.ts";
 import type { Cardapio } from "./Cardapio.ts";
 import type { Equipe } from "./Equipe.ts";
-import type { EventoFactory } form "./EventoFactory.ts";
+import type { GeradorEventos } from "./GeradorEventos.ts";
 import type { CondicaoDeFim, EstadoParaFim, Situacao } from "./CondicaoDeFim.ts";
 
-export interface DependenciasCafeterio{
+export interface DependenciasDaCafeteria{
     estoque: Estoque;
     gerenteDeCompras: GerenteDeCompras;
     cardapio: Cardapio;
     equipe: Equipe;
-    fabricaDeEventos: EventoFactory;
+    fabricaDeEventos: GeradorEventos;
     sorteador: Sorteador;
     condicoesDeFim?: readonly CondicaoDeFim[];
     caixaInicial?: number;
     reputacaoInicial?: number;
-    demandaBasa?: number;
+    demandaBase?: number;
 }
 
 export class Cafeteria{
@@ -32,13 +31,14 @@ export class Cafeteria{
     private readonly demandaBase: number;
     private readonly relatorios: RelatorioDoDia[] = [];
     private readonly simulador: SimuladorDoDia;
-    private readonly condicoesDeFim: readonly CondicoesDeFim[]
+    private readonly condicoesDeFim: readonly CondicaoDeFim[];
+    private readonly eventos: Evento[] = [];
 
     readonly estoque: Estoque;
     readonly gerenteDeCompras: GerenteDeCompras;
     readonly cardapio: Cardapio;
     readonly equipe: Equipe;
-    readonly fabricaDeEventos: EventoFactory;
+    readonly fabricaDeEventos: GeradorEventos;
     readonly sorteador: Sorteador;
 
     constructor(dep: DependenciasDaCafeteria){
@@ -46,6 +46,7 @@ export class Cafeteria{
         this.gerenteDeCompras = dep.gerenteDeCompras;
         this.cardapio = dep.cardapio;
         this.equipe = dep.equipe;
+        this.fabricaDeEventos = dep.fabricaDeEventos;
         this.sorteador = dep.sorteador;
 
         this.caixa = dep.caixaInicial ?? 300000;
@@ -79,7 +80,7 @@ export class Cafeteria{
     getEquipe(): Equipe{
         return this.equipe;
     }
-    listarEventosAtivos(): reaadonly Evento[]{
+    listarEventosAtivos(): readonly Evento[]{
         return [...this.eventos];
     }
     listarRelatorios(): readonly RelatorioDoDia[]{
@@ -170,16 +171,11 @@ export class Cafeteria{
     const folha = this.equipe.folhaDoDia();
     this.debitarDespesa(folha);
 
-    const equipeComDemissoes = this.equipe as Equipe & {
-      novoDia(): void;
-      pediramDemissaoNoDia?: () => readonly string[];
-    };
-    equipeComDemissoes.novoDia();
-    const pediramDemissao = equipeComDemissoes.pediramDemissaoNoDia
-      ? [...equipeComDemissoes.pediramDemissaoNoDia()]
-      : [];
+    this.equipe.novoDia();
+    const pediramDemissao = [...this.equipe.pediramDemissaoNoDia()];
 
-    (this.estoque as AtualizavelPorDia).novoDia();
+    this.estoque.novoDia();
+
     const perdas = this.estoque.valorPerdidoNoDia();
 
     const variacaoReputacao =

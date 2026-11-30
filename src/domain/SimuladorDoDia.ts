@@ -2,7 +2,7 @@ import { Estudante } from "./Estudante.ts";
 import { Executivo } from "./Executivo.ts";
 import { Turista } from "./Turista.ts";
 import type { ItemDoCardapio } from "./ItemDoCardapio.ts";
-import type { PerfilDoCliente } from "./PerfilDoCliente.ts";
+import type { PerfilDeCliente } from "./PerfilDeCliente.ts";
 import type { Receita } from "./Receita.ts";
 import type { ReservaDeIngredientes } from "./ReservaDeIngredientes.ts";
 import type { Sorteador } from "./Sorteador.ts";
@@ -17,7 +17,7 @@ export interface EntradaDoDia {
 }
 
 export interface ResultadoDoDia{
-    clientesAtendidos: number; perdidosPorEstoque: number;
+    clientesAtendidos: number; perdidosPorPreco: number; perdidosPorEstoque: number;
     perdidosPorAtendimento: number;
     receita: number;
     satisfacaoMedia: number;
@@ -50,7 +50,7 @@ export class SimuladorDoDia{
 
         let clientesAtendidos = 0;
         let perdidosPorPreco = 0;
-        let perdidosPoerEstoque = 0;
+        let perdidosPorEstoque = 0;
         let receita = 0;
         let somaSatisfacao = 0;
 
@@ -69,8 +69,8 @@ export class SimuladorDoDia{
                 continue;
             }
 
-            conts qualidade = entrada.reserva.consumir(receitaItem);
-            const preco = escolha.gerPreco();
+            const qualidade = entrada.reserva.consumir(receitaItem);
+            const preco = escolha.getPreco();
             const nota = perfil.satisfacao(preco, qualidade, this.sorteador);
 
             clientesAtendidos++;
@@ -81,7 +81,7 @@ export class SimuladorDoDia{
         const satisfacaoMedia = clientesAtendidos > 0 ? Math.round(somaSatisfacao / clientesAtendidos) : 50;
 
         return{
-            clientesAtendidos, perdidosPorPreco, perdidosPrEstoque, perdidosPorAtendimento, receita, satisfacaoMedia
+            clientesAtendidos, perdidosPorPreco, perdidosPorEstoque, perdidosPorAtendimento, receita, satisfacaoMedia
         };
     }
 }

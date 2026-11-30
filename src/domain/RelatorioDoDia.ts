@@ -9,7 +9,7 @@ export interface DadosRelatorioDoDia{
     perdas: number;
     lucro: number;
     caixaFinal: number;
-    reputaca: number;
+    reputacao: number;
     eventosAtivos: string[];
     pediramDemissao: string[];
 }
@@ -34,10 +34,11 @@ export class RelatorioDoDia{
         return this.receita - this.folha - this.perdas;
     }
 
-    paraJSON(): DadoaRelatorioDoDia{
+    paraJSON(): DadosRelatorioDoDia{
         return{
             dia: this.dia, 
-            clientesAtendidos: this.clientesAtendidos, 
+            clientesAtendidos: this.clientesAtendidos,
+            perdidosPorPreco: this.perdidosPorPreco, 
             perdidosPorEstoque: this.perdidosPorEstoque, 
             perdidosPorAtendimento: this.perdidosPorAtendimento, 
             receita: this.receita, 

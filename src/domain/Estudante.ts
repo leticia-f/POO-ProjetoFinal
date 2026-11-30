@@ -1,5 +1,5 @@
 import type { ItemDoCardapio } from "./ItemDoCardapio.ts";
-import type { PerfilDeCliente } from "./domain/PerfilDeCliente.ts";
+import type { PerfilDeCliente } from "./PerfilDeCliente.ts";
 import type { Sorteador } from "./Sorteador.ts";
 
 const LIMITE_ESTUDANTE = 900;
@@ -7,10 +7,10 @@ const PESO_PRECO = 0.7;
 const PESO_QUALIDADE = 0.3;
 
 function limitar (valor: number, minimo: number, maximo: number): number{
-    return Math.max(minimo, Mat.min(maximo, valor));
+    return Math.max(minimo, Math.min(maximo, valor));
 }
 
-export class Estudante implements PerfilDoCliente{
+export class Estudante implements PerfilDeCliente{
     readonly nome = "Estudante";
 
     escolher(cardapio: readonly ItemDoCardapio[], sorteador: Sorteador): ItemDoCardapio | undefined{
@@ -19,7 +19,7 @@ export class Estudante implements PerfilDoCliente{
             return undefined;
         }
         const indice = Math.floor(sorteador.proximo() * acessiveis.length);
-        return acessiveis[Math.min(indice, acessiveis.legth - 1)];
+        return acessiveis[Math.min(indice, acessiveis.length - 1)];
     }
 
     satisfacao(preco: number, qualidade: number, _sorteador: Sorteador): number{
