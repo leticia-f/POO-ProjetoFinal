@@ -13,6 +13,7 @@ const enviar = (metodo) => (url, corpo) => request(url, {
 
 const post = enviar("POST");
 const put = enviar("PUT");
+const apagar = (url) => request(url, { method: "DELETE" });
 
 export const api = {
   cafeteria: () => request("/cafeteria"),
@@ -27,5 +28,8 @@ export const api = {
   alterarPreco: (nome, preco) =>
     put(`/produtos/${encodeURIComponent(nome)}/preco`, { preco }),
   funcionarios: () => request("/funcionarios"),
+  contratarFuncionario: (funcionario) => post("/funcionarios", funcionario),
+  alterarSalario: (nome, salario) => put(`/funcionarios/${encodeURIComponent(nome)}/salario`, { salario }),
+  demitirFuncionario: (nome) => apagar(`/funcionarios/${encodeURIComponent(nome)}`),
   eventos: () => request("/eventos"),
 };
