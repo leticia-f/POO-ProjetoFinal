@@ -1,4 +1,4 @@
-import { assertEquals, assertThrows } from "jsr:@std/assert";
+import { assertEquals, assertThrows } from "@std/assert";
 import { Estoque } from "../src/domain/Estoque.ts";
 import { Fornecedor } from "../src/domain/Fornecedor.ts";
 import { GerenteDeCompras } from "../src/domain/GerenciadorDeCompras.ts";
@@ -10,6 +10,7 @@ Deno.test("orcar calcula preço * quantidade * multiplicador arredondado com Mat
 
   // 33 * 3 * 1.15 = 113.85 -> 114
   assertEquals(gerente.orcar("Premium", "leite", 3, 1.15), 114);
+
 });
 
 Deno.test("comprar com prazo 0 adiciona lote direto no estoque", () => {
