@@ -1,11 +1,13 @@
 import { useState } from "react";
+import { Equipe } from "./componentes/Equipe.jsx";
+import { EventosAtivos } from "./componentes/EventosAtivos.jsx";
 
 // Na semana 2, cada pessoa substituirá o conteúdo provisório pela sua tela.
 const abas = [
   { nome: "Painel", componente: <p>O painel do dia será implementado pela Pessoa C.</p> },
   { nome: "Estoque", componente: <p>O estoque será implementado pela Pessoa A.</p> },
   { nome: "Cardápio", componente: <p>O cardápio será implementado pela Pessoa B.</p> },
-  { nome: "Equipe", componente: <p>A equipe será implementada pela Pessoa D.</p> },
+  { nome: "Equipe", componente: <Equipe /> },
   { nome: "Partidas", componente: <p>Salvar e carregar partidas: semana 3.</p> },
   { nome: "Gráficos", componente: <p>Gráficos da Pessoa B: semana 3.</p> },
 ];
@@ -19,6 +21,7 @@ export default function App() {
         <span className="subtitulo">Simulador de cafeteria</span>
       </header>
       <main className="conteudo">
+        <EventosAtivos versao={abaAtiva} />
         <div className="apresentacao">
           <p className="etiqueta">Projeto de Programação Orientada a Objetos</p>
           <h1>Gerencie sua cafeteria</h1>
