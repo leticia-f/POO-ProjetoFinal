@@ -1,5 +1,5 @@
 import type { ItemDoCardapio } from "./ItemDoCardapio.ts";
-import type { Sorteados } from "./Sorteador.ts";
+import type { Sorteador } from "./Sorteador.ts";
 
 export interface PerfilDeCliente{
     readonly nome: string;

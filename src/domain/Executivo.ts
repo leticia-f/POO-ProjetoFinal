@@ -1,5 +1,5 @@
 import type { ItemDoCardapio } from "./ItemDoCardapio.ts";
-import type { PerfilDoCliente } from "./PerfilDoCliente.ts";
+import type { PerfilDeCliente } from "./PerfilDeCliente.ts";
 import type { Sorteador } from "./Sorteador.ts";
 
 const LIMITE_EXECUTIVO = 2000;
@@ -10,16 +10,16 @@ function limitar(valor: number, minimo: number, maximo: number): number{
     return Math.max(minimo, Math.min(maximo, valor));
 }
 
-export class Executivo implements PerfilDoCliente{
+export class Executivo implements PerfilDeCliente{
     readonly nome = "Executivo";
 
     escolher(cardapio: readonly ItemDoCardapio[], sorteador: Sorteador): ItemDoCardapio | undefined{
         const acessiveis = cardapio.filter((item => item.getPreco() <= LIMITE_EXECUTIVO));
-        if (acessiveis,legth === 0){
+        if (acessiveis.length === 0){
             return undefined;
         }
-        const indice = Math.floor(sorteador.proximo() * acessiveis.legth);
-        return acessoveis[Math.min(indice, acessiveis.legth - 1)];
+        const indice = Math.floor(sorteador.proximo() * acessiveis.length);
+        return acessiveis[Math.min(indice, acessiveis.length - 1)];
     }
 
     satisfacao(preco: number, qualidade: number, _sorteador: Sorteador): number{
