@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Equipe } from "./componentes/Equipe.jsx";
 import { EventosAtivos } from "./componentes/EventosAtivos.jsx";
 import { Cardapio } from "./componentes/Cardapio.jsx";
+import { Graficos } from "./componentes/Graficos.jsx";
 
 // Na semana 2, cada pessoa substituirá o conteúdo provisório pela sua tela.
 const abas = [
@@ -10,7 +11,7 @@ const abas = [
   { nome: "Cardápio", componente: <Cardapio /> },
   { nome: "Equipe", componente: <Equipe /> },
   { nome: "Partidas", componente: <p>Salvar e carregar partidas: semana 3.</p> },
-  { nome: "Gráficos", componente: <p>Gráficos da Pessoa B: semana 3.</p> },
+  { nome: "Gráficos", componente: <Graficos /> },
 ];
 
 export default function App() {
