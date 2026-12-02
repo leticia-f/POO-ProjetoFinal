@@ -1,7 +1,7 @@
-import { assertEquals, assertThrows } from "jsr:@std/assert";
+import { assertEquals, assertThrows } from "@std/assert";
 import { LoteDeIngrediente } from "../src/domain/LoteDeIngrediente.ts";
 import { Estoque } from "../src/domain/Estoque.ts";
-import { Fornecedor, fornecedoresIniciais } from "../src/domain/Fornecedor.ts";
+import { fornecedoresIniciais } from "../src/domain/Fornecedor.ts";
 import { PedidoDeCompra } from "../src/domain/PedidoDeCompra.ts";
 import type { ReservaDeIngredientes } from "../src/domain/ReservaDeIngredientes.ts";
 
