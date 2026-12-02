@@ -1,7 +1,7 @@
 import { assertEquals, assertThrows } from "@std/assert";
 import { Estoque } from "../src/domain/Estoque.ts";
 import { Fornecedor } from "../src/domain/Fornecedor.ts";
-import { GerenteDeCompras } from "../src/domain/GerenciadorDeCompras.ts";
+import { GerenteDeCompras } from "../src/domain/GerenteDeCompras.ts";
 
 Deno.test("orcar calcula preço * quantidade * multiplicador arredondado com Math.round", () => {
   const estoque = new Estoque();
