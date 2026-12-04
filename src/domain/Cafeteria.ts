@@ -28,6 +28,7 @@ export class Cafeteria{
     private reputacao: number;
     private diasComCaixaNegativo = 0;
     private situacao: Situacao = "em-andamento";
+    private continuandoAposVitoria = false;
     private readonly demandaBase: number;
     private readonly relatorios: RelatorioDoDia[] = [];
     private readonly simulador: SimuladorDoDia;
@@ -214,6 +215,9 @@ export class Cafeteria{
     };
     for (const condicao of this.condicoesDeFim) {
       const avaliacao = condicao.avaliar(estadoFim);
+      if (avaliacao === "vitoria" && this.continuandoAposVitoria) {
+        continue; // quem escolheu continuar não vence de novo, mas ainda pode falir
+      }
       if (avaliacao === "vitoria" || avaliacao === "derrota") {
         this.situacao = avaliacao;
         break;
@@ -221,6 +225,14 @@ export class Cafeteria{
     }
 
     return relatorio;
+  }
+
+  continuarJogando(): void {
+    if (this.situacao !== "vitoria") {
+      throw new Error("O jogo não terminou em vitória.");
+    }
+    this.situacao = "em-andamento";
+    this.continuandoAposVitoria = true;
   }
 
   paraJSON() {

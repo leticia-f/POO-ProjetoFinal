@@ -1,0 +1,106 @@
+.fim-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: #30271fd9;
+  animation: fim-aparecer .6s ease both;
+}
+
+.fim-cartao {
+  width: min(460px, 100%);
+  padding: 36px 32px;
+  border: 1px solid #e6dbce;
+  border-top: 6px solid var(--fim-cor);
+  border-radius: 18px;
+  background: #fffdf9;
+  text-align: center;
+  box-shadow: 0 20px 60px #00000040;
+  animation: fim-subir .6s ease both;
+}
+.fim-vitoria { --fim-cor: #4f7a4a; }
+.fim-derrota { --fim-cor: #b3412f; }
+
+.fim-icone {
+    display: block;
+    font-size: 52px;
+    line-height: 1;
+    margin-bottom: 8px;
+}
+.fim-cartao h2 {
+    margin: 0 0 8px;
+    font: 700 34px "Playfair Display", serif;
+    color: var(--fim-cor);
+}
+.fim-mensagem {
+    margin: 0 0 24px;
+    color: #746a60;
+}
+
+.fim-resumo {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 0 0 24px;
+}
+.fim-resumo > div {
+    padding: 12px 8px;
+    border: 1px solid #e6dbce;
+    border-radius: 12px;
+    background: #faf6ef;
+}
+.fim-resumo dt {
+    color: #8a7f73;
+    font-size: 12px;
+    margin-bottom: 4px;
+}
+.fim-resumo dd {
+    margin: 0;
+    font-weight: 700;
+    font-size: 16px;
+}
+
+.fim-cartao button {
+    border: 1px solid #62482f;
+    background: #62482f;
+    color: #fff;
+    padding: 11px 26px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+}
+.fim-cartao button:hover:not(:disabled) { background: #4d3924;
+}
+.fim-cartao button:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+.fim-acoes {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.fim-cartao button.fim-secundario {
+    background: transparent;
+    color: #62482f;
+}
+.fim-cartao button.fim-secundario:hover:not(:disabled) { background: #f1e8dc; }
+.fim-erro {
+    margin: 0 0 16px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: #fbe9e5;
+    color: #8f2f20 !important;
+}
+
+@keyframes fim-aparecer { from { opacity: 0; }
+    to { opacity: 1; } }
+@keyframes fim-subir { from { opacity: 0; transform: translateY(18px) scale(.97); }
+    to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) { .fim-fundo, .fim-cartao { animation: none; } }
+@media (max-width: 460px) { .fim-resumo { grid-template-columns: 1fr; } }
