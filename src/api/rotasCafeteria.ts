@@ -34,6 +34,15 @@ export function rotasCafeteria(cafeteria: Cafeteria): Router {
     }
   });
 
+  rotas.post("/cafeteria/continuacoes", (_req: Request, res: Response) => {
+    try {
+      cafeteria.continuarJogando();
+      res.status(201).json(cafeteria.paraJSON());
+    } catch (error) {
+      traduzirErro(error, res);
+    }
+  });
+  
   rotas.get("/relatorios", (_req: Request, res: Response) => {
     res.json(cafeteria.listarRelatorios().map((r) => r.paraJSON()));
   });
