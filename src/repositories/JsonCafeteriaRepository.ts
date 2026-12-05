@@ -4,8 +4,8 @@ import type { CafeteriaRepository } from "./CafeteriaRepository.ts";
 
 export class JsonCafeteriaRepository implements CafeteriaRepository {
   constructor(
-    private readonly caminhoArquivo = "data/partidas.json",
     private readonly criarCafeteriaBase: () => Cafeteria,
+    private readonly caminhoArquivo = "data/partidas.json",
   ) {}
 
   private async lerTodos(): Promise<EstadoSalvoCafeteria[]> {
@@ -37,11 +37,8 @@ export class JsonCafeteriaRepository implements CafeteriaRepository {
   }
 
   async carregar(id: number): Promise<Cafeteria> {
-    if (!Number.isInteger(id) || id < 0) {
-      throw new Error("Partida não encontrada.");
-    }
     const partidas = await this.lerTodos();
-    if (id >= partidas.length) {
+    if (!Number.isInteger(id) || id < 0 || id >= partidas.length) {
       throw new Error("Partida não encontrada.");
     }
     const cafeteria = this.criarCafeteriaBase();

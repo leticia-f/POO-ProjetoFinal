@@ -6,6 +6,7 @@ export interface Evento extends AtualizavelPorDia {
   terminou(): boolean;
   multiplicadorDeDemanda(): number; // 1 = não altera
   multiplicadorDeCusto(): number; // 1 = não altera
+  paraJSON(): { nome: string; diasRestantes: number };
 }
 
 // ======= TIPOS DE EVENTO =======
