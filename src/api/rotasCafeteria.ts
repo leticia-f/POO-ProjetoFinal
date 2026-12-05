@@ -11,7 +11,7 @@ function traduzirErro(error: unknown, res: Response): void {
   res.status(400).json({ erro: mensagem });
 }
 
-export function rotasCafeteria(cafeteria: Cafeteria): Router {
+export function rotasCafeteria(cafeteria: Cafeteria, criarCafeteriaBase: () => Cafeteria): Router {
   const rotas = Router();
 
   rotas.get("/cafeteria", (_req: Request, res: Response) => {
@@ -43,6 +43,15 @@ export function rotasCafeteria(cafeteria: Cafeteria): Router {
     }
   });
   
+  rotas.post("/cafeteria/reinicios", (_req: Request, res: Response) => {
+    try {
+      cafeteria.restaurarEstado(criarCafeteriaBase().paraJSON());
+      res.status(201).json(cafeteria.paraJSON());
+    } catch (error) {
+      traduzirErro(error, res);
+    }
+  });
+
   rotas.get("/relatorios", (_req: Request, res: Response) => {
     res.json(cafeteria.listarRelatorios().map((r) => r.paraJSON()));
   });

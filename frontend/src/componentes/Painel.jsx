@@ -1,6 +1,54 @@
 import { useState } from "react";
 import { api } from "../api.js";
 import { formatarReais } from "../formatar.js";
+import "./painel.css";
+
+function ResumoDoDia({ relatorio }) {
+  const prejuizo = relatorio.lucro < 0;
+  const perdidos = relatorio.perdidosPorPreco +
+    relatorio.perdidosPorEstoque +
+    relatorio.perdidosPorAtendimento;
+
+  return (
+    <>
+      <div className="relatorio-cartoes">
+        <article className="cartao">
+          <h4>Clientes</h4>
+          <ul className="relatorio-lista">
+            <li>{relatorio.clientesAtendidos} atendidos</li>
+            <li>
+              {perdidos} perdidos
+              <ul>
+                <li>{relatorio.perdidosPorPreco} por preço</li>
+                <li>{relatorio.perdidosPorEstoque} por falta de estoque</li>
+                <li>
+                  {relatorio.perdidosPorAtendimento} por capacidade de
+                  atendimento insuficiente
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </article>
+
+        <article className="cartao">
+          <h4>Dinheiro</h4>
+          <ul className="relatorio-lista">
+            <li>Receita (vendas): {formatarReais(relatorio.receita)}</li>
+            <li>Folha de pagamento: {formatarReais(relatorio.folha)}</li>
+            <li>Ingredientes vencidos: {formatarReais(relatorio.perdas)}</li>
+          </ul>
+          <p className={`relatorio-resultado ${prejuizo ? "prejuizo" : "lucro"}`}>
+            {prejuizo ? "Prejuízo do dia" : "Lucro do dia"}: {formatarReais(relatorio.lucro)}
+          </p>
+          <p>Caixa final: {formatarReais(relatorio.caixaFinal)}</p>
+        </article>
+      </div>
+      {relatorio.pediramDemissao?.length > 0 && (
+        <p>Pediram demissão: {relatorio.pediramDemissao.join(", ")}</p>
+      )}
+    </>
+  );
+}
 
 export function Painel({ cafeteria, relatorios, atualizar, onErro }) {
   const [carregando, setCarregando] = useState(false);
@@ -31,7 +79,7 @@ export function Painel({ cafeteria, relatorios, atualizar, onErro }) {
   }
 
   return (
-    <section className="painel">
+    <section className="painel-dia">
       <header className="painel-cabecalho">
         <div>
           <h2>Dia {cafeteria.dia}</h2>
@@ -77,37 +125,16 @@ export function Painel({ cafeteria, relatorios, atualizar, onErro }) {
         </div>
       </div>
 
-      <article className="cartao relatorio-dia">
-        <h3>Relatório do último dia</h3>
+      <section className="relatorio-dia">
+        <h3>
+          {ultimoRelatorio ? `Relatório do dia ${ultimoRelatorio.dia}` : "Relatório do dia"}
+        </h3>
         {!ultimoRelatorio ? (
           <p>Nenhum dia simulado ainda. Clique em Próximo dia.</p>
         ) : (
-          <div>
-            <p>
-              <strong>Dia {ultimoRelatorio.dia}:</strong>{" "}
-              {ultimoRelatorio.clientesAtendidos} atendidos |{" "}
-              Perdidos: {ultimoRelatorio.perdidosPorPreco} (preço),{" "}
-              {ultimoRelatorio.perdidosPorEstoque} (estoque),{" "}
-              {ultimoRelatorio.perdidosPorAtendimento} (atendimento)
-            </p>
-            <p>
-              Receita: {formatarReais(ultimoRelatorio.receita)} | Folha:{" "}
-              {formatarReais(ultimoRelatorio.folha)} | Perdas:{" "}
-              {formatarReais(ultimoRelatorio.perdas)}
-            </p>
-            <p>
-              <strong>Lucro do dia:</strong> {formatarReais(ultimoRelatorio.lucro)}{" "}
-              | <strong>Caixa final:</strong>{" "}
-              {formatarReais(ultimoRelatorio.caixaFinal)}
-            </p>
-            {ultimoRelatorio.pediramDemissao?.length > 0 && (
-              <p>
-                Pediram demissão: {ultimoRelatorio.pediramDemissao.join(", ")}
-              </p>
-            )}
-          </div>
+          <ResumoDoDia relatorio={ultimoRelatorio} />
         )}
-      </article>
+      </section>
     </section>
   );
 }

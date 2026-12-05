@@ -210,7 +210,7 @@ export function Estoque() {
                   <tr>
                     <th>Fornecedor</th>
                     <th>Qualidade</th>
-                    <th>Prazo</th>
+                    <th>Entrega</th>
                     <th>Café</th>
                     <th>Leite</th>
                     <th>Massa</th>
@@ -223,7 +223,7 @@ export function Estoque() {
                       <td>{f.qualidade}/5</td>
                       <td>
                         {f.prazoDeEntrega === 0
-                          ? "Imediato"
+                          ? "Imediata"
                           : `${f.prazoDeEntrega} dia(s)`}
                       </td>
                       <td>{formatarReais(f.precos.cafe ?? 0)}</td>

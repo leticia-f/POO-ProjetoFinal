@@ -1,9 +1,6 @@
-listarPartidas: () => request("/partidas"),
-salvarPartida: () => post("/partidas"),
-carregarPartida: (id) => post(`/partidas/${encodeURIComponent(id)}/carregamentos`),
-
 import { useEffect, useState } from "react";
 import { api } from "../api.js";
+import "./painel.css";
 
 export function Partidas({ atualizar, onErro }) {
   const [partidas, setPartidas] = useState([]);

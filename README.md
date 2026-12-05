@@ -8,13 +8,11 @@ Projeto final de Programação Orientada a Objetos (POO), feito em TypeScript co
 
 - **Linguagem:** TypeScript
 - **Backend:** Deno + Express 5
-- **Testes:** `deno test` com a biblioteca `@std/assert`
+- **Testes:** `deno task test` com a biblioteca `@std/assert`
 - **Frontend:** React + Vite, com Recharts nos gráficos
-- **Persistência:** arquivo JSON pelo padrão Repository (⏳)
+- **Persistência:** arquivo JSON (`data/partidas.json`) pelo padrão Repository
 
 ## 2. Situação do projeto
-
-Legenda: ✅ pronto; ⏳ em andamento
 
 | Parte | Situação |
 | --- | --- |
@@ -26,8 +24,11 @@ Legenda: ✅ pronto; ⏳ em andamento
 | `Cafeteria.novoDia()` e relatório do dia | ✅ |
 | Meta de lucro, falência e continuar depois da vitória | ✅ |
 | Telas de Estoque, Cardápio, Equipe e Gráficos | ✅ |
-| Montagem do servidor (`app.ts`), tela do Painel e ligação da tela de fim de jogo | ⏳ |
-| Salvar e carregar partidas (JSON) e tela de Partidas | ⏳ |
+| Trilha sonora com botão para ligar e desligar | ✅ |
+| Servidor (`main.ts`, `app.ts`) com todas as rotas | ✅ |
+| Painel com "Próximo dia" e relatório do dia | ✅ |
+| Salvar e carregar partidas (JSON) e tela de Partidas | ✅ |
+| Tela de fim de jogo (continuar jogando ou recomeçar) | ✅ |
 
 ## 3. Fluxo de Git
 
@@ -63,7 +64,7 @@ Depois abra o pull request no GitHub, peça a revisão e faça o merge quando fo
 ## 4. Regras do jogo
 
 - **Valores em centavos.** Todo dinheiro é guardado como inteiro (`dinheiro.ts` formata os valores como "R$ 0,00").
-- **Começo:** caixa de R$ 3.000,00 e reputação 50 (de 0 a 100).
+- **Começo:** caixa de R$ 3.000,00, reputação 50 (de 0 a 100), equipe com a barista Ana e o atendente Beto, e estoque vazio (é preciso comprar ingredientes antes de vender).
 - **Vitória:** caixa a partir de R$ 6.000,00. Depois da vitória o jogador pode continuar jogando com a mesma cafeteria; nesse caso a meta não vence de novo, mas a falência continua valendo.
 - **Derrota (falência):** 3 dias seguidos com o caixa negativo. Depois do fim, o backend recusa novos dias e compras (HTTP 409).
 - **Clientes:** a demanda do dia depende da reputação e dos eventos. Cada cliente tem um perfil, e cada perfil só compra itens até um limite de preço:
@@ -76,20 +77,24 @@ Depois abra o pull request no GitHub, peça a revisão e faça o merge quando fo
 
 - **Atendimento:** a equipe define quantos clientes cabem por dia. Quem não é atendido, não acha item com preço aceitável ou encontra o ingrediente em falta é contado como cliente perdido.
 - **Estoque:** cada ingrediente tem validade (café 30 dias, leite 3, massa 5). Lotes vencidos são descartados e viram perda no relatório.
-- **Fornecedores:** Mercadinho do Bairro, Grãos Premium e Atacado Central, que variam em preço, qualidade e prazo de entrega.
+- **Fornecedores:** Mercadinho do bairro, Grãos Premium e Atacadão, que variam em preço, qualidade e prazo de entrega.
 - **Cardápio inicial:** Espresso (R$ 6,00), cappuccino (R$ 12,00) e pão de queijo (R$ 5,00).
 - **Equipe:** Barista e atendente. Salário abaixo do mercado reduz a satisfação, e a satisfação alta aumenta a capacidade de atendimento; funcionário muito insatisfeito pede demissão.
 - **Eventos:** Dia de chuva, greve de fornecedores e festival na cidade. Cada um dura alguns dias e altera a demanda ou o custo.
+- **Partidas:** o jogador pode salvar a partida atual e carregá-la depois. As partidas ficam em `data/partidas.json`, que não vai para o Git.
+- **Recomeçar:** na tela de fim de jogo (vitória ou derrota), "Recomeçar" volta ao início do jogo.
 
-## 5. Estrutura e orientação a objetos
+## 5. Estrutura e POO
 
 ```
 src/
-  domain/   regras do jogo (sem Express e sem React)
-  api/      uma rota por módulo (rotasEstoque, rotasProdutos, rotasEquipe, rotasCafeteria)
-  main.ts   ponto de entrada do servidor
-tests/      testes com Deno.test
-frontend/   React + Vite (telas em src/componentes)
+ domain/        regras do jogo (sem Express e sem React)
+ repositories/  como as partidas são guardadas (interface e versão em JSON)
+ api/           uma rota por módulo e o app.ts, que junta todas
+ main.ts        cria a cafeteria e sobe o servidor
+data/            partidas salvas (criada ao salvar, fora do Git)
+tests/           testes com Deno.test
+frontend/        React + Vite (telas em src/componentes)
 ```
 
 A regra de negócio fica no domínio. As rotas só chamam as classes, e os componentes React só mostram o resultado. As partes do jogo conversam por interfaces, então cada classe pode ser testada com objetos falsos:
@@ -101,11 +106,13 @@ A regra de negócio fica no domínio. As rotas só chamam as classes, e os compo
 | `Evento` | `DiaDeChuva`, `GreveFornecedores`, `Festival` | `GeradorEventos` |
 | `CondicaoDeFim` | `MetaDeLucro`, `Falencia` | `Cafeteria` |
 | `Sorteador` | `SorteadorAleatorio`, `SorteadorComSemente` | `SimuladorDoDia`, `GeradorEventos` |
+| `CafeteriaRepository` | `JsonCafeteriaRepository` | `rotasPartidas`, `main.ts` |
 
-A `Cafeteria` reúne `Estoque`, `GerenteDeCompras`, `Cardapio`, `Equipe`, `GeradorEventos`, `SimuladorDoDia` e a lista de `CondicaoDeFim`.
+A `Cafeteria` reúne `Estoque`, `GerenteDeCompras`, `Cardapio`, `Equipe`, `GeradorEventos`, `SimuladorDoDia` e a lista de `CondicaoDeFim`. A função `criarCafeteriaInicial` monta uma cafeteria nova, usada ao iniciar o jogo, ao recomeçar e ao carregar uma partida.
 
 - **Herança:** `Funcionario` é abstrata e `Barista` e `Atendente` definem salário de mercado e capacidade.
 - **Polimorfismo:** a `Cafeteria` trata todo `Evento`, `PerfilDeCliente` e `CondicaoDeFim` pela interface.
+- **Padrão Repository:** as rotas de partidas só conhecem a interface `CafeteriaRepository`, então dá para trocar o arquivo JSON por outra forma de guardar sem mexer nelas.
 - **Composição:** a `Cafeteria` é formada por outras classes, que ela recebe prontas no construtor (inclusive um `Sorteador`). Com `SorteadorComSemente` o sorteio é repetível, o que permite testar.
 - **Encapsulamento:** atributos privados, validação no construtor e mensagens de erro escritas pelo próprio domínio.
 
@@ -118,6 +125,7 @@ Recursos como substantivos no plural e erros no formato `{ "erro": "mensagem" }`
 | `GET /cafeteria` | dia, caixa, reputação, eventos ativos e situação do jogo |
 | `POST /cafeteria/dias` | avança um dia e devolve o relatório |
 | `POST /cafeteria/continuacoes` | continua jogando depois da vitória |
+| `POST /cafeteria/reinicios` | recomeça o jogo do zero |
 | `GET /relatorios` | histórico de relatórios dos dias |
 | `GET /estoque` | lotes e quantidade por ingrediente |
 | `GET /fornecedores` | fornecedores, preços, qualidade e prazo |
@@ -131,9 +139,9 @@ Recursos como substantivos no plural e erros no formato `{ "erro": "mensagem" }`
 | `PUT /funcionarios/:nome/salario` | define o salário |
 | `DELETE /funcionarios/:nome` | demite |
 | `GET /eventos` | eventos ativos |
-| `GET /partidas` ⏳ | lista as partidas salvas |
-| `POST /partidas` ⏳ | salva a partida atual |
-| `POST /partidas/:id/carregamentos` ⏳ | carrega uma partida salva |
+| `GET /partidas` | lista os números das partidas salvas |
+| `POST /partidas` | salva a partida atual e devolve o número dela |
+| `POST /partidas/:id/carregamentos` | carrega uma partida salva |
 
 ## 7. Testes
 
@@ -151,6 +159,7 @@ Os testes ficam na pasta `tests/` e usam o executor de testes do próprio Deno (
 | `tests/criarFuncionario.test.ts` | Criação de funcionário pela função (Barista ou Atendente) |
 | `tests/eventos.test.ts` | Duração e efeito dos eventos, sorteio e restauração |
 | `tests/condicoesDeFim.test.ts` | Meta de lucro, falência e continuar depois da vitória |
+| `tests/partidas.test.ts` | Salvar e restaurar a partida, e o repositório em JSON |
 
 Na raiz do projeto, para rodar todos os testes:
 
@@ -189,9 +198,7 @@ Na raiz do projeto:
 deno task dev
 ```
 
-O frontend espera o backend em `http://localhost:3000` (configurado no proxy do `frontend/vite.config.js`).
-
-> ⏳ Esta parte depende da montagem do servidor (`app.ts`), que ainda não foi integrada.
+O servidor sobe em `http://localhost:3000`. Deixe este terminal aberto enquanto joga.
 
 ### (ii) Frontend
 
@@ -204,3 +211,15 @@ npm run dev
 ```
 
 Abra o endereço que o Vite mostrar (normalmente `http://localhost:5173`). Sem o backend rodando, as telas mostram erro de comunicação com a API.
+
+## 9. Como jogar
+
+1. Na aba **Estoque**, compre ingredientes de um fornecedor (o estoque começa vazio). Fornecedores mais baratos podem entregar mais devagar ou ter qualidade menor.
+2. Na aba **Cardápio**, confira os preços e a margem de cada item, e ajuste se precisar.
+3. Na aba **Equipe**, veja a satisfação de cada funcionário e ajuste salários ou contrate mais gente.
+4. No **Painel**, clique em **Próximo dia**: o jogo simula os clientes, mostra o relatório do dia (clientes atendidos e perdidos, receita, folha, perdas e lucro ou prejuízo) e atualiza o caixa.
+5. Em **Gráficos**, acompanhe o caixa e o atendimento ao longo dos dias.
+6. Em **Partidas**, salve a partida atual ou carregue uma salva.
+7. Chegando a R$ 6000,00 de caixa você vence, e pode continuar jogando ou recomeçar. Com 3 dias seguidos de caixa negativo, a cafeteria vai à falência.
+
+O botão no cabeçalho liga e desliga a trilha sonora.

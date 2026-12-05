@@ -52,7 +52,7 @@ export class Fornecedor {
 
 export function fornecedoresIniciais(): Fornecedor[] {
   return [
-    new Fornecedor("Mercadinho do Bairro", 3, 0, {
+    new Fornecedor("Mercadinho do bairro", 3, 0, {
       cafe: 120,
       leite: 80,
       massa: 150,
@@ -62,7 +62,7 @@ export function fornecedoresIniciais(): Fornecedor[] {
       leite: 110,
       massa: 200,
     }),
-    new Fornecedor("Atacado Central", 2, 2, {
+    new Fornecedor("Atacadão", 2, 2, {
       cafe: 90,
       leite: 60,
       massa: 110,

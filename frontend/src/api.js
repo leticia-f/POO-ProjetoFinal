@@ -32,4 +32,9 @@ export const api = {
   alterarSalario: (nome, salario) => put(`/funcionarios/${encodeURIComponent(nome)}/salario`, { salario }),
   demitirFuncionario: (nome) => apagar(`/funcionarios/${encodeURIComponent(nome)}`),
   eventos: () => request("/eventos"),
+  continuar: () => post("/cafeteria/continuacoes"),
+  reiniciar: () => post("/cafeteria/reinicios"),
+  listarPartidas: () => request("/partidas"),
+  salvarPartida: () => post("/partidas"),
+  carregarPartida: (id) => post(`/partidas/${encodeURIComponent(id)}/carregamentos`),
 };
