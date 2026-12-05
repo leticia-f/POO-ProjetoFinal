@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Equipe } from "./componentes/Equipe.jsx";
 import { EventosAtivos } from "./componentes/EventosAtivos.jsx";
 import { Cardapio } from "./componentes/Cardapio.jsx";
@@ -16,11 +16,50 @@ const abas = [
 
 export default function App() {
   const [abaAtiva, definirAbaAtiva] = useState(0);
+  const audioRef = useRef(null);
+const [musicaLigada, definirMusicaLigada] = useState(false);
+
+useEffect(() => {
+  if (audioRef.current) {
+    audioRef.current.volume = 0.25;
+  }
+}, []);
+
+async function alternarMusica() {
+  const audio = audioRef.current;
+  if (!audio) return;
+
+  if (musicaLigada) {
+    audio.pause();
+    definirMusicaLigada(false);
+  } else {
+    try {
+      await audio.play();
+      definirMusicaLigada(true);
+    } catch (erro) {
+      console.error("Não foi possível iniciar a música:", erro);
+    }
+  }
+}
   return (
     <div className="aplicacao">
       <header className="cabecalho">
         <span className="marca">☕ Café Tycoon</span>
         <span className="subtitulo">Simulador de cafeteria</span>
+        <button
+    type="button"
+    onClick={alternarMusica}
+    aria-pressed={musicaLigada}
+  >
+    {musicaLigada ? "🔊 Música ligada" : "🔇 Música desligada"}
+  </button>
+
+  <audio
+    ref={audioRef}
+    src="/audio/cafe_tycoon_loop.wav"
+    loop
+    preload="auto"
+  />
       </header>
       <main className="conteudo">
         <EventosAtivos versao={abaAtiva} />
